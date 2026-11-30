@@ -5,17 +5,17 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-7J1Z1XPZRQ');</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-<title>GhostRoom</title>
+<title>Message Incognito</title>
 <meta name="description" content="Anonymous rooms that vanish in 24 hours." id="meta-desc">
 
-<meta property="og:title" content="GhostRoom" id="og-title">
+<meta property="og:title" content="Message Incognito" id="og-title">
 <meta property="og:description" content="Anonymous rooms that vanish in 24 hours." id="og-desc">
 <meta property="og:image" content="https://raw.githubusercontent.com/divine-dhacker/vibes/main/ghostrooms.png" id="og-image">
 <meta property="og:url" content="https://divine-dhacker.github.io/vibes/" id="og-url">
 <meta property="og:type" content="website">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="GhostRoom" id="tw-title">
+<meta name="twitter:title" content="Message Incognito" id="tw-title">
 <meta name="twitter:description" content="Anonymous rooms that vanish in 24 hours." id="tw-desc">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/divine-dhacker/vibes/main/ghostrooms.png" id="tw-image">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -53,6 +53,7 @@
   --safe-bot:env(safe-area-inset-bottom,0px);
   --grain-opacity:.025;
   --glow-intensity:1;
+  --scroll-shift:0%;
 }
 
 html{height:100%;height:100dvh;}
@@ -95,12 +96,6 @@ body{
 #home-skeleton{padding:20px 0;}
 #chat-skeleton{flex:1;overflow:hidden;}
 
-/* ── GRAIN OVERLAY ── */
-body::after{
-  content:'';position:fixed;inset:0;pointer-events:none;z-index:1000;
-  opacity:var(--grain-opacity);
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
-}
 
 /* ── SCREENS ── */
 .screen{
@@ -177,30 +172,6 @@ body::after{
 #toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
 
 /* ── LOADING ── */
-#screen-loading{
-  position:fixed;inset:0;z-index:9999;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
-  background:var(--bg);transition:opacity .4s;
-}
-#screen-loading.fade{opacity:0;pointer-events:none;}
-.load-logo{font-size:32px;font-weight:800;letter-spacing:-.5px;font-family:'Space Grotesk',sans-serif;}
-.load-logo em{
-  font-style:normal;
-  background:linear-gradient(135deg,var(--p3),var(--p));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  animation:breathe 2.5s infinite ease-in-out;
-}
-@keyframes breathe{
-  0%,100%{filter:drop-shadow(0 0 8px var(--p-glow));}
-  50%{filter:drop-shadow(0 0 22px var(--p-bright));}
-}
-.load-dots{display:flex;gap:8px;}
-.load-dots span{
-  width:7px;height:7px;border-radius:50%;background:var(--p-dim);
-  animation:ldot 1.2s infinite;
-}
-.load-dots span:nth-child(2){animation-delay:.2s;}
-.load-dots span:nth-child(3){animation-delay:.4s;}
 @keyframes ldot{0%,80%,100%{transform:scale(.6);background:var(--t4);}40%{transform:scale(1.2);background:var(--p);}}
 
 /* ═══════════════════════════ HOME ═══════════════════════════ */
@@ -1092,21 +1063,73 @@ body::after{
 }
 #notif-modal .notif-feat{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--t2);}
 #notif-modal .notif-feat span:first-child{font-size:18px;flex-shrink:0;}
+.swipe-ic{position:absolute;top:50%;left:6px;width:28px;height:28px;margin-top:-14px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--s3);color:var(--t2);opacity:0;pointer-events:none;transition:background .15s,color .15s}
+.swipe-ic.right{left:auto;right:6px}
+.swipe-ic.armed{background:var(--p);color:#fff}
+/* ── v2 layout ── */
+#home-header{padding:calc(var(--safe-top) + 14px) 16px 6px;border:0;background:var(--bg)}
+.home-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.wordmark{font-size:21px;font-weight:700;letter-spacing:-.02em}.wordmark em{font-style:normal;color:var(--p);margin-left:.28em}
+.join-row{display:flex;gap:6px;background:var(--s2);border:1px solid var(--b1);border-radius:14px;padding:4px 4px 4px 12px;margin:0}
+.join-row .join-input{flex:1;min-width:0;background:none;border:0;outline:0;padding:0;font-size:14px}
+.join-row .join-btn{padding:8px 16px;border-radius:10px;font-size:13px}
+.home-body{padding:6px 16px 24px}.home-body .sec-label{display:none}
+#filters{position:sticky;top:-6px;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 0;background:var(--bg)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--b1);background:var(--s2);color:var(--t2);font:600 13px/1 inherit;font-family:inherit;cursor:pointer}
+.chip svg,.mt svg{width:13px;height:13px;flex:none}.chip.on{background:var(--p);border-color:var(--p);color:#fff}
+#ghost-count-bar{margin-left:auto;display:flex;align-items:center;gap:6px;padding:0;background:none;border:0;font-size:12px;color:var(--t3)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.mt{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--p3);vertical-align:middle}.mt.p{color:var(--t2)}
+#history-list[data-f=friends] .inbox-item[data-type=public],#history-list[data-f=public] .inbox-item[data-type=friends]{display:none}
+#tabbar{flex:none;display:flex;align-items:center;justify-content:space-around;padding:8px 28px calc(8px + var(--safe-bot));background:var(--s1);border-top:1px solid var(--b1);position:relative;z-index:31}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--t3);font:600 11px inherit;font-family:inherit;text-decoration:none;min-width:64px;cursor:pointer}
+.tab svg{width:22px;height:22px}.tab.on{color:var(--p)}
+#fab{width:52px;height:52px;margin-top:-26px;border-radius:50%;border:4px solid var(--bg);background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s}
+#fab svg{width:24px;height:24px}.fab-open #fab{transform:rotate(45deg)}
+#fab-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s;z-index:29}
+#fab-menu{position:absolute;left:50%;bottom:calc(var(--safe-bot) + 84px);width:min(300px,86vw);display:flex;flex-direction:column;gap:8px;z-index:30;opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:.18s}
+.fab-open #fab-scrim{opacity:1;pointer-events:auto}.fab-open #fab-menu{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.fab-opt{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid var(--b2);background:var(--s2);color:var(--t1);font-family:inherit;cursor:pointer}
+.fab-opt svg{width:22px;height:22px;color:var(--p3);flex:none}.fab-opt b{display:block;font-size:15px}.fab-opt small{color:var(--t3);font-size:12px}
+.type-chip{display:inline-flex;align-items:center;gap:4px;color:var(--p3);font-size:11px;font-weight:600}.type-chip svg{width:11px;height:11px}
+#chat-header{padding-top:calc(var(--safe-top) + 8px);background:var(--s1);border-bottom:1px solid var(--b1)}
+.msg-bubble{padding:8px 13px;border-radius:20px}.msg-bubble.me{box-shadow:none}
+.msg-bubble.them{background:var(--s3);border-color:transparent}
+.msg-bubble.hot{animation:none;box-shadow:0 0 0 1px var(--p)}.msg-bubble.read-glow{animation:none}
+.msg-status{font-size:10px;opacity:.55}
+.input-row{background:var(--s2);border-color:transparent;border-radius:22px}
+.input-row:focus-within{box-shadow:none;border-color:var(--b3);background:var(--s2)}
+#conn-bar{margin:4px 0 6px;padding:12px;border-radius:16px;background:var(--p-dim);border:1px solid rgba(236,72,153,.25)}
+.conn-head{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--p3);margin-bottom:8px}.conn-head svg{width:16px;height:16px}
+.conn-item{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--b1)}
+.conn-msg{font-size:14px;color:var(--t1);min-width:0;overflow-wrap:anywhere}
+.conn-yes,.conn-no{border:0;border-radius:10px;padding:7px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer}.conn-yes{background:var(--p);color:#fff}.conn-no{background:var(--s3);color:var(--t2)}
+#chat-header{gap:10px}#room-ava{cursor:pointer}
+#hdr-info{flex:1;min-width:0;cursor:pointer}#hdr-name{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hdr-sub{display:flex;align-items:center;gap:0;font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;margin-top:1px}
+#hdr-sub>*+*::before{content:'\00b7';margin:0 6px;color:var(--t4)}#hdr-sub>#presence-dot::before{content:none}
+#hdr-sub>#presence-dot{margin-right:6px}#hdr-sub>#presence-dot+*::before{content:none}
+#timer-badge{display:inline-flex;align-items:center;background:none!important;border:0!important;padding:0!important;font-size:12px;box-shadow:none!important}
+#timer-badge svg{display:none}#timer-txt::after{content:' left'}
+.streak-badge{background:none!important;border:0!important;padding:0!important;font-size:12px;color:var(--p3)}
+#info-sheet{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:flex-end}#info-sheet.open{display:flex}
+.info-card{width:100%;max-height:88dvh;overflow:auto;background:var(--s1);border-radius:24px 24px 0 0;padding:10px 20px calc(18px + var(--safe-bot));text-align:center}
+.info-grip{width:40px;height:4px;border-radius:2px;background:var(--b3);margin:0 auto 18px}
+#info-ava{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;overflow:hidden;background:var(--p-dim)}#info-ava img{width:100%;height:100%;object-fit:cover}
+#info-name{font-size:20px;font-weight:700}#info-type{justify-content:center;margin-top:4px;font-size:13px}#info-type svg{width:13px;height:13px}
+.info-rows{margin:18px 0 8px;text-align:left;border-top:1px solid var(--b1)}.info-rows div{display:flex;justify-content:space-between;padding:13px 2px;border-bottom:1px solid var(--b1);font-size:15px}.info-rows span{color:var(--t3)}
+.info-actions button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--b1);padding:14px 2px;font:500 15px inherit;font-family:inherit;color:var(--t1);cursor:pointer}.info-actions .danger{color:var(--red);border:0}
 </style>
 </head>
 <body>
 
-<div id="screen-loading">
-  <div class="load-logo">Ghost<em>Room</em></div>
-  <div class="load-dots"><span></span><span></span><span></span></div>
-</div>
 
 <canvas id="confetti-canvas"></canvas>
 <canvas id="particle-canvas"></canvas>
 <div id="rxn-stream"></div>
 <div id="net-bar"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/></svg>Reconnecting…</div>
 <div id="glitch-overlay"></div>
-<div id="blur-shield"><div style="font-size:36px">👻</div><p>GhostRoom is paused</p><p style="font-size:11px;opacity:.5">Return to see your messages</p></div>
+<div id="blur-shield"><div style="font-size:36px">👻</div><p>Message Incognito is paused</p><p style="font-size:11px;opacity:.5">Return to see your messages</p></div>
 <div id="toast"></div>
 
 <!-- PREVIEW MODAL -->
@@ -1193,7 +1216,7 @@ body::after{
     <div class="modal-drag"></div>
     <div class="notif-icon">🔔</div>
     <div class="notif-title">Stay in the loop</div>
-    <div class="notif-body">Get notified when someone messages you or joins your room — even when GhostRoom is closed.</div>
+    <div class="notif-body">Get notified when someone messages you or joins your room — even when Message Incognito is closed.</div>
     <div class="notif-features">
       <div class="notif-feat"><span>💬</span><span>New messages in your rooms</span></div>
       <div class="notif-feat"><span>👻</span><span>Someone joins your room</span></div>
@@ -1273,51 +1296,15 @@ body::after{
 <div id="screen-home" class="screen active">
   <div id="home-header">
     <div class="home-title-row">
-      <div class="wordmark">Ghost<em>Room</em></div>
-      <div id="net-indicator">
-        <div id="net-dot"></div>
-        <span id="user-id-text">Connecting</span>
-      </div>
+      <div class="wordmark">Message<em>Incognito</em></div>
+      <div id="net-indicator"><div id="net-dot"></div><span id="user-id-text">Connecting</span></div>
     </div>
-    <div id="ghost-count-bar">
-      <span style="font-size:16px">👻</span>
-      <span id="ghost-count-txt">— ghosts online</span>
-    </div>
-    <div id="total-unread-bar">
-      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-      <span id="total-unread-txt"></span>
-    </div>
+    <div class="join-row"><input id="join-code-input" class="join-input" type="text" placeholder="Join with a room code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="20"/><button id="btn-join" class="join-btn">Join</button></div>
+    <div id="total-unread-bar"><span id="total-unread-txt"></span></div>
   </div>
   <div class="home-body scroll">
-    <div style="padding-top:20px;margin-bottom:24px;">
-      <div class="sec-label" style="margin-bottom:14px;">New Room</div>
-      <div class="create-grid">
-        <button id="btn-create-request" class="create-btn">
-          <div class="create-shimmer"></div>
-          <div class="cbtn-icon pur">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          </div>
-          <div><div class="cbtn-label">Bio Link</div><div class="cbtn-sub">For followers</div></div>
-        </button>
-        <button id="btn-create-community" class="create-btn">
-          <div class="create-shimmer"></div>
-          <div class="cbtn-icon org">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </div>
-          <div><div class="cbtn-label">Group Room</div><div class="cbtn-sub">Open chat</div></div>
-        </button>
-      </div>
-    </div>
-    <div style="margin-bottom:24px;">
-      <div class="sec-label" style="margin-bottom:12px;">Join a Room</div>
-      <div class="join-row">
-        <input id="join-code-input" class="join-input" type="text"
-          placeholder="Paste or type room code"
-          autocomplete="off" autocorrect="off" autocapitalize="off"
-          spellcheck="false" maxlength="20"/>
-        <button id="btn-join" class="join-btn">Join</button>
-      </div>
-    </div>
+    <div id="conn-bar" hidden></div>
+    <div id="filters"><button class="chip on" data-f="all">All</button><button class="chip" data-f="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Friends</button><button class="chip" data-f="public"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Public</button><span id="ghost-count-bar"><i class="live-dot"></i><span id="ghost-count-txt">—</span></span></div>
     <div>
       <div class="sec-label" style="margin-bottom:4px;">Recent</div>
       <div id="history-list" class="inbox-list">
@@ -1343,6 +1330,12 @@ body::after{
       <a class="legal-link" href="disclaimer.html" target="_self">Disclaimer</a>
     </nav>
   </div>
+  <div id="fab-scrim"></div>
+  <div id="fab-menu">
+    <button id="btn-create-request" class="fab-opt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span><b>Friends</b><small>Private link for people you invite</small></span></button>
+    <button id="btn-create-community" class="fab-opt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span><b>Public</b><small>Open room anyone can join</small></span></button>
+  </div>
+  <nav id="tabbar"><button class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chats</span></button><button id="fab" aria-label="New room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><a class="tab" href="confess.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Confess</span></a></nav>
 </div>
 
 <!-- CHAT -->
@@ -1367,15 +1360,16 @@ body::after{
     <div id="hdr-info">
       <div id="hdr-name">Room</div>
       <div id="hdr-sub">
+        <span id="hdr-type" class="type-chip"></span>
         <div id="presence-dot"></div>
         <span id="room-code-sub">—</span>
+<div id="timer-badge">
+      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span id="timer-txt">—</span>
+    </div>
         <span id="streak-display" style="display:none" class="streak-badge">🔥 0</span>
         <span id="typing-indicator"></span>
       </div>
-    </div>
-    <div id="timer-badge">
-      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      <span id="timer-txt">—</span>
     </div>
     <button id="btn-menu">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
@@ -1510,13 +1504,14 @@ import {
   getFirestore, enableNetwork, disableNetwork,
   collection, doc, setDoc, addDoc, deleteDoc,
   onSnapshot, serverTimestamp, updateDoc, getDoc,
-  query, orderBy, limit, increment
+  query, orderBy, limit, limitToLast, increment, where, arrayUnion, arrayRemove
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging.js";
 // ── FIREBASE ──
 const FB={apiKey:"AIzaSyCEUDD0iB4iGFSDoC0a3wCXF8PT098Su3w",authDomain:"anonymous-messaging-f93c0.firebaseapp.com",projectId:"anonymous-messaging-f93c0",storageBucket:"anonymous-messaging-f93c0.firebasestorage.app",messagingSenderId:"990716606250",appId:"G-GBMJM3GM3B"};
 let app,auth,db;
 const AID='ghostroom-v4-influence';
+const ICON_FRIENDS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',ICON_PUBLIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>';
 try{app=initializeApp(FB);auth=getAuth(app);db=getFirestore(app);}catch(e){console.error(e);}
 
 // ── FCM PUSH NOTIFICATIONS ──
@@ -1545,47 +1540,35 @@ async function getFCMToken(){
       // Store token in Firestore linked to this user so Cloud Functions can target them
       if(user?.uid&&db){
         await setDoc(doc(db,'artifacts',AID,'public','data','fcmTokens',user.uid),
-          {token,uid:user.uid,rooms:[],updatedAt:Date.now()},{merge:true}
+          {token,uid:user.uid,updatedAt:Date.now()},{merge:true}
         ).catch(()=>{});
       }
     }
+    if(token&&window._pendingRoom)await tagUserFCMRoom(window._pendingRoom);
     return token;
-  }catch(e){console.warn('FCM getToken failed',e);return null;}
+  }catch(e){console.warn('FCM getToken failed',e);toast('Push setup failed: '+(e.code||e.message),5000);return null;}
 }
 
 // Store which rooms this user belongs to (for targeting)
 async function tagUserFCMRoom(roomId){
+  window._pendingRoom=roomId;
   if(!_fcmToken||!user?.uid||!db)return;
-  try{
-    const ref=doc(db,'artifacts',AID,'public','data','fcmTokens',user.uid);
-    const snap=await getDoc(ref);
-    const existing=snap.exists()?(snap.data().rooms||[]):[];
-    if(!existing.includes(roomId)){
-      await updateDoc(ref,{rooms:[...existing,roomId],updatedAt:Date.now()}).catch(()=>{});
-    }
-    window._currentRoomForTag=roomId;
-  }catch(e){}
+  try{await setDoc(doc(db,'artifacts',AID,'public','data','fcmTokens',user.uid),{token:_fcmToken,uid:user.uid,rooms:arrayUnion(roomId),updatedAt:Date.now()},{merge:true});}
+  catch(e){console.warn('push tag failed',e);}
 }
 
 async function untagUserFCMRoom(roomId){
-  window._currentRoomForTag=null;
+  window._pendingRoom=null;
   if(!_fcmToken||!user?.uid||!db)return;
-  try{
-    const ref=doc(db,'artifacts',AID,'public','data','fcmTokens',user.uid);
-    const snap=await getDoc(ref);
-    if(snap.exists()){
-      const rooms=(snap.data().rooms||[]).filter(r=>r!==roomId);
-      await updateDoc(ref,{rooms,updatedAt:Date.now()}).catch(()=>{});
-    }
-  }catch(e){}
+  try{await setDoc(doc(db,'artifacts',AID,'public','data','fcmTokens',user.uid),{rooms:arrayRemove(roomId),updatedAt:Date.now()},{merge:true});}catch(e){}
 }
 
 // Handle foreground messages (app is open)
 function initFCMForeground(){
   if(!messaging)return;
   onMessage(messaging,payload=>{
-    const title=payload.notification?.title||'👻 GhostRoom';
-    const body=payload.notification?.body||'New message';
+    const title=payload.data?.title||payload.notification?.title||'Message Incognito';
+    const body=payload.data?.body||payload.notification?.body||'New message';
     toast(`${title}: ${body}`,3500);
   });
 }
@@ -1611,12 +1594,13 @@ function _ensureTagged(){
 // Send push to room via your backend /api/notify (same endpoint, now using FCM tokens)
 async function sendPushToRoom(roomId,title,message){
   try{
+    const idt=await user.getIdToken();
     await fetch('/api/notify',{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+idt},
       body:JSON.stringify({
         roomId,
-        title:title||'👻 GhostRoom',
+        title:title||'Message Incognito',
         message,
         excludeToken:_fcmToken||null
       })
@@ -1846,11 +1830,12 @@ function playReactionSelectSound(){
 (function(){
   const cv=$('particle-canvas');
   const ctx2=cv.getContext('2d');
-  let particles=[];
+  let particles=[],running=false;
   cv.width=window.innerWidth;cv.height=window.innerHeight;
   window.addEventListener('resize',()=>{cv.width=window.innerWidth;cv.height=window.innerHeight;});
   function spawnParticle(x,y){
     if(!particlesEnabled||lowDataMode)return;
+    if(!running){running=true;requestAnimationFrame(frame);}
     particles.push({x,y,vx:(Math.random()-.5)*3,vy:(Math.random()-1)*4,life:1,r:3+Math.random()*3});
   }
   window.spawnParticle=spawnParticle;
@@ -1862,9 +1847,8 @@ function playReactionSelectSound(){
       ctx2.fillStyle=`rgba(155,93,229,${p.life*.8})`;ctx2.fill();
       return p.life>0;
     });
-    requestAnimationFrame(frame);
+    if(particles.length)requestAnimationFrame(frame);else running=false;
   }
-  frame();
   document.addEventListener('keydown',e=>{
     if(e.target.id!=='chat-input')return;
     const rect=e.target.getBoundingClientRect();
@@ -1936,8 +1920,7 @@ onAuthStateChanged(auth,u=>{
     user=u;
     $('user-id-text').textContent=myHandle.split(' ').slice(0,2).join(' ');
     $('net-dot').classList.add('live');
-    const sl=$('screen-loading');sl.classList.add('fade');setTimeout(()=>sl.style.display='none',350);
-    loadHistory();updateGhostCount();checkHash();
+    loadHistory();updateGhostCount();checkHash();listenConnections();
     // Start push notification setup now that we have a user
     initPush();
     // Wire foreground message handler
@@ -2006,21 +1989,21 @@ async function showPreview(rid){
   const data={...rawPrev,expiresAt:toMs(rawPrev.expiresAt)||0,createdAt:toMs(rawPrev.createdAt)||Date.now()};
   previewPendingRid=rid;
   const now=Date.now(),left=data.expiresAt-now,isReq=data.type==='request';
-  const roomName=data.displayName||(isReq?'Bio Link Room':'Group Room');
+  const roomName=data.displayName||(isReq?'Friends Room':'Public Room');
   const desc=data.description||'An anonymous room that vanishes in 24 hours.';
 
   // Update OG meta for WhatsApp link preview
   const pageUrl=window.location.origin+window.location.pathname+'#'+rid;
   const ogImg=data.picUrl||'https://ghostroom.buzz/GhostRoom.jpg';
-  document.getElementById('og-title').content=roomName+' — GhostRoom';
+  document.getElementById('og-title').content=roomName+' — Message Incognito';
   document.getElementById('og-desc').content=desc;
   document.getElementById('og-image').content=ogImg;
   document.getElementById('og-url').content=pageUrl;
-  document.getElementById('tw-title').content=roomName+' — GhostRoom';
+  document.getElementById('tw-title').content=roomName+' — Message Incognito';
   document.getElementById('tw-desc').content=desc;
   document.getElementById('tw-image').content=ogImg;
   document.getElementById('meta-desc').content=desc;
-  document.title=roomName+' — GhostRoom';
+  document.title=roomName+' — Message Incognito';
 
   // Room icon
   const iconEl=$('preview-icon');
@@ -2106,7 +2089,8 @@ async function enterRoom(rid){
     ava.textContent=data.picEmoji||(isReq?'🔗':'👥');
     ava.style.background=isReq?'var(--p-dim)':'rgba(255,159,10,.1)';
   }
-  $('hdr-name').textContent=data.displayName||(isReq?'Bio Link Room':'Group Room');
+  $('hdr-name').textContent=data.displayName||(isReq?'Friends Room':'Public Room');
+  $('hdr-type').innerHTML=(isReq?ICON_FRIENDS:ICON_PUBLIC)+(isReq?'Friends':'Public');
   $('room-code-sub').textContent='#'+rid.toUpperCase();
   $('expired-overlay').classList.remove('show');
   sessionStreak=0;updateStreak();
@@ -2252,8 +2236,9 @@ function listenPresence(rid){
   // write own presence
   const myPRef=doc(db,'artifacts',AID,'public','data','rooms',rid,'presence',user.uid);
   setDoc(myPRef,{uid:user.uid,ts:Date.now()},{merge:true}).catch(()=>{});
+  let firstPresence=true;
   presenceUnsub=onSnapshot(collection(db,'artifacts',AID,'public','data','rooms',rid,'presence'),snap=>{
-    const active=snap.docs.filter(d=>Date.now()-d.data().ts<20000);
+    const active=snap.docs.filter(d=>Date.now()-d.data().ts<75000);
     const dot=$('presence-dot');
     if(active.length>1){dot.classList.add('active');}else{dot.classList.remove('active');}
     // Track members for mention autocomplete
@@ -2264,23 +2249,25 @@ function listenPresence(rid){
       roomMembers[d.id]=handle;
     });
     snap.docChanges().forEach(change=>{
-      if(change.type==='added'){
+      if(change.type==='added'&&!firstPresence){
         const joinerUid=change.doc.id;
         if(joinerUid!==user?.uid&&currentRoom?.ownerId===user?.uid){
           sendPushToRoom(rid,'👻 Someone joined your room','A new ghost just entered #'+rid.toUpperCase());
         }
       }
     });
+    firstPresence=false;
   },()=>{});
   // keep presence alive
   const presInterval=setInterval(()=>{
     if(!currentRoom||currentRoom.id!==rid){clearInterval(presInterval);return;}
+    if(document.hidden)return;
     setDoc(myPRef,{uid:user.uid,ts:Date.now()},{merge:true}).catch(()=>{});
-  },10000);
+  },30000);
 }
 
 // ── TYPING ──
-let typingST=null;
+let typingST=null,lastTypingSent=0;
 async function sendTyping(rid){if(!user||!db)return;try{await setDoc(doc(db,'artifacts',AID,'public','data','rooms',rid,'typing',user.uid),{uid:user.uid,ts:Date.now()},{merge:true});}catch(e){}}
 async function clearTyping(rid){if(!user||!db||!rid)return;try{await deleteDoc(doc(db,'artifacts',AID,'public','data','rooms',rid,'typing',user.uid));}catch(e){}}
 function listenTyping(rid){
@@ -2314,24 +2301,26 @@ $('chat-messages').addEventListener('scroll',()=>{
   const c=$('chat-messages');
   const far=c.scrollHeight-c.scrollTop-c.clientHeight>120;
   far?sb.classList.add('show'):sb.classList.remove('show');
-  // dynamic gradient shift based on scroll position
-  const pct=c.scrollTop/(c.scrollHeight-c.clientHeight||1);
-  const shift=Math.round(pct*40);
-  document.documentElement.style.setProperty('--scroll-shift',shift+'%');
-});
+},{passive:true});
 sb.onclick=()=>{$('chat-messages').scrollTo({top:999999,behavior:'smooth'});};
 
 // ── LISTEN CHAT ──
+const rowCache=new Map();
+function msgSig(m,showName,isOwner){
+  const {imageData,...rest}=m;
+  return JSON.stringify(rest)+'|'+(imageData?imageData.length:0)+'|'+showName+'|'+isOwner;
+}
 function listenChat(rid){
   if(unsubChat)unsubChat();
-  const q=query(collection(db,'artifacts',AID,'public','data','rooms',rid,'messages'),orderBy('createdAt','asc'),limit(200));
+  rowCache.clear();
+  const q=query(collection(db,'artifacts',AID,'public','data','rooms',rid,'messages'),orderBy('createdAt','asc'),limitToLast(200));
   unsubChat=onSnapshot(q,snap=>{
     const container=$('chat-messages');
     const chatSkel=$('chat-skeleton');if(chatSkel)chatSkel.remove();
     const wasAtBottom=container.scrollHeight-container.scrollTop-container.clientHeight<100;
     const prevCount=container.querySelectorAll('.msg-row').length;
     cachedMsgs=snap.docs.map(d=>({...d.data(),id:d.id}));
-    container.innerHTML='';
+    const out=document.createDocumentFragment(),prevTop=container.scrollTop;
     let lastUid=null,lastDay=null;
     snap.docs.forEach(ds=>{
       const m=ds.data(),mid=ds.id;
@@ -2347,11 +2336,14 @@ function listenChat(rid){
           lastDay=dayStr;
           const today=new Date().toDateString(),yd=new Date(Date.now()-86400000).toDateString();
           const lbl=dayStr===today?'Today':dayStr===yd?'Yesterday':new Date(ts).toLocaleDateString([],{month:'long',day:'numeric'});
-          container.appendChild(el('div','day-divider',lbl));
+          out.appendChild(el('div','day-divider',lbl));
         }
       }
       const showName=!isMe&&m.uid!==lastUid;
       lastUid=m.uid;
+      const sig=msgSig(m,showName,isOwnerMsg);
+      const hit=rowCache.get(mid);
+      if(hit&&hit.sig===sig){out.appendChild(hit.row);return;}
       const row=el('div',`msg-row ${isMe?'me':'them'}`);
       const wrap=el('div','msg-wrap');wrap.style.position='relative';
       if(showName&&!isMe){
@@ -2471,9 +2463,14 @@ function listenChat(rid){
       row.appendChild(wrap);
       // Swipe to reply — works on text AND images/stickers
       const swipeText=isImage?'📷 Image':isSticker?'🎉 Sticker':(m.text||'');
-      attachSwipe(wrap,bub,mid,swipeText);
-      container.appendChild(row);
+      attachSwipe(wrap,bub,mid,swipeText,isMe);
+      rowCache.set(mid,{sig,row});
+      out.appendChild(row);
     });
+    const live=new Set(snap.docs.map(d=>d.id));
+    for(const k of rowCache.keys())if(!live.has(k))rowCache.delete(k);
+    container.replaceChildren(out);
+    if(!wasAtBottom)container.scrollTop=prevTop;
     // incoming nudge — shake screen for everyone except sender
     const latestNudge=snap.docs.filter(d=>d.data().isNudge&&d.data().uid!==user.uid).pop();
     if(latestNudge){
@@ -2702,8 +2699,7 @@ async function sendMsg(){
     sendMentionPush(text,currentRoom.id).catch(()=>{});
     if(currentRoom.type==='request'&&user.uid!==currentRoom.ownerId){
       const oRef=doc(db,'artifacts',AID,'users',currentRoom.ownerId,'history',currentRoom.id);
-      const oSnap=await getDoc(oRef);
-      if(oSnap.exists())await updateDoc(oRef,{unread:(oSnap.data().unread||0)+1,timestamp:Date.now()});
+      await updateDoc(oRef,{unread:increment(1),timestamp:Date.now()}).catch(()=>{});
     }
   }catch(e){
     console.error('send failed',e);
@@ -2737,6 +2733,12 @@ async function sendNudge(){
 }
 
 // ── IMAGE UPLOAD ──
+function shrinkImage(img,cv,max=1024,q=.72){
+  const k=Math.min(1,max/Math.max(img.width,img.height));
+  cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  return cv.toDataURL('image/jpeg',q);
+}
 $('btn-upload').onclick=()=>$('file-input').click();
 $('file-input').onchange=async()=>{
   const file=$('file-input').files[0];if(!file||!currentRoom||!user)return;
@@ -2746,9 +2748,7 @@ $('file-input').onchange=async()=>{
   const reader=new FileReader();
   reader.onload=async ev=>{
     const img=new Image();img.onload=async()=>{
-      const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;
-      cv.getContext('2d').drawImage(img,0,0);
-      const clean=cv.toDataURL('image/jpeg',.85);
+      const cv=document.createElement('canvas');const clean=shrinkImage(img,cv);
       try{await addDoc(collection(db,'artifacts',AID,'public','data','rooms',currentRoom.id,'messages'),{uid:user.uid,type:'image',imageData:clean,createdAt:serverTimestamp(),status:'active',identity,isGhost});}
       catch(e){toast('Image send failed');}
     };img.src=ev.target.result;
@@ -2764,9 +2764,7 @@ $('screen-chat').addEventListener('drop',async e=>{
   if(file.size>5*1024*1024){toast('Image too large');return;}
   const r=new FileReader();r.onload=async ev=>{
     const img=new Image();img.onload=async()=>{
-      const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;
-      cv.getContext('2d').drawImage(img,0,0);
-      const clean=cv.toDataURL('image/jpeg',.85);
+      const cv=document.createElement('canvas');const clean=shrinkImage(img,cv);
       await addDoc(collection(db,'artifacts',AID,'public','data','rooms',currentRoom.id,'messages'),{uid:user.uid,type:'image',imageData:clean,createdAt:serverTimestamp(),status:'active',identity,isGhost}).catch(()=>toast('Drop failed'));
     };img.src=ev.target.result;
   };r.readAsDataURL(file);
@@ -2836,7 +2834,7 @@ $('chat-input').addEventListener('input',function(){
   // Send/mic toggle
   const hasTxt=this.value.trim().length>0;
   $('btn-send').classList.toggle('has-text',hasTxt);
-  const _rid=currentRoom?.id;if(_rid){sendTyping(_rid);clearTimeout(typingST);typingST=setTimeout(()=>clearTyping(_rid),3500);}
+  const _rid=currentRoom?.id;if(_rid){const n=Date.now();if(n-lastTypingSent>2500){lastTypingSent=n;sendTyping(_rid);}clearTimeout(typingST);typingST=setTimeout(()=>clearTyping(_rid),3500);}
 });
 
 // Enter key: in sticker mode just searches, doesn't send
@@ -3008,6 +3006,7 @@ function attachSwipe(wrap,bub,mid,text){
     triggered=false;
     dragging=true;sx=cx=e.touches?e.touches[0].clientX:e.clientX;
     bub.classList.add('dragging');
+    if(!e.touches){window.addEventListener('mousemove',move);window.addEventListener('mouseup',up);}
   };
   const move=e=>{
     if(!dragging)return;
@@ -3018,6 +3017,7 @@ function attachSwipe(wrap,bub,mid,text){
     if(!triggered&&Math.abs(raw)>=TH){triggered=true;bub.style.transform=`translateX(${raw<0?-TH*0.7:TH*0.7}px) scale(.97)`;}
   };
   const up=()=>{
+    window.removeEventListener('mousemove',move);window.removeEventListener('mouseup',up);
     if(!dragging)return;dragging=false;bub.classList.remove('dragging');
     const d=cx-sx;
     bub.style.transition='transform .22s cubic-bezier(.25,.46,.45,.94)';
@@ -3032,8 +3032,6 @@ function attachSwipe(wrap,bub,mid,text){
   bub.addEventListener('touchmove',move,{passive:true});
   bub.addEventListener('touchend',up);
   bub.addEventListener('mousedown',down);
-  window.addEventListener('mousemove',move);
-  window.addEventListener('mouseup',up);
 }
 
 // ── REPLY ──
@@ -3161,9 +3159,9 @@ $('toggle-lowdata').onclick=function(){
 $('btn-do-export').onclick=()=>{
   const pass=$('export-pass').value;
   const msgs=cachedMsgs.map(m=>`<div style="margin:8px 0;padding:10px;background:#1a1a2e;border-radius:8px;font-family:monospace;font-size:12px;color:#f0f0ff"><b style="color:#c77dff">${m.handle||m.uid.slice(0,8)}</b> <span style="color:#555">${m.createdAt?new Date(m.createdAt.toMillis?.()??Date.now()).toLocaleString():''}</span><br>${m.text||'[media]'}</div>`).join('');
-  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>GhostRoom Export</title><style>body{background:#080810;color:#f0f0ff;font-family:Inter,sans-serif;padding:24px;max-width:600px;margin:0 auto}</style></head><body><h2 style="color:#c77dff">GhostRoom Session Export</h2><p style="color:#555;font-size:12px">Room: #${currentRoom?.id||'—'} · Exported: ${new Date().toLocaleString()}</p><hr style="border-color:#1e1e30;margin:16px 0">${msgs}</body></html>`;
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Message Incognito Export</title><style>body{background:#080810;color:#f0f0ff;font-family:Inter,sans-serif;padding:24px;max-width:600px;margin:0 auto}</style></head><body><h2 style="color:#c77dff">Message Incognito Session Export</h2><p style="color:#555;font-size:12px">Room: #${currentRoom?.id||'—'} · Exported: ${new Date().toLocaleString()}</p><hr style="border-color:#1e1e30;margin:16px 0">${msgs}</body></html>`;
   const blob=new Blob([html],{type:'text/html'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ghostroom-${currentRoom?.id||'export'}.html`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`message-incognito-${currentRoom?.id||'export'}.html`;
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   closeModal('export-modal');toast('Session exported');
 };
@@ -3172,6 +3170,35 @@ $('btn-do-export').onclick=()=>{
 function getMentionCount(roomId){try{return parseInt(localStorage.getItem('gr_mentions_'+roomId)||'0',10);}catch(e){return 0;}}
 function bumpMentionCount(roomId){try{localStorage.setItem('gr_mentions_'+roomId,String(getMentionCount(roomId)+1));}catch(e){}}
 function clearMentionCount(roomId){try{localStorage.removeItem('gr_mentions_'+roomId);}catch(e){}}
+
+// ── ANONYMOUS CONNECTION REQUESTS ──
+function listenConnections(){
+  if(!user||!db)return;
+  onSnapshot(query(collection(db,'connectionRequests'),where('targetUid','==',user.uid),where('status','==','pending')),snap=>{
+    const bar=$('conn-bar');bar.replaceChildren();
+    if(snap.empty){bar.hidden=true;return;}
+    bar.hidden=false;
+    const h=el('div','conn-head');h.innerHTML=ICON_FRIENDS+`<span>${snap.size} anonymous connection request${snap.size>1?'s':''}</span>`;
+    bar.appendChild(h);
+    snap.docs.forEach(d=>{
+      const c=el('div','conn-item'),t=el('div','conn-msg'),a=el('button','conn-yes','Accept'),n=el('button','conn-no','Decline');
+      t.textContent=d.data().message||'Someone wants to connect.';
+      a.onclick=()=>acceptConnection(d.id);
+      n.onclick=()=>updateDoc(d.ref,{status:'declined'}).catch(()=>toast('Could not decline'));
+      c.append(t,a,n);bar.appendChild(c);
+    });
+  },()=>{});
+}
+async function acceptConnection(reqId){
+  const rid=Math.random().toString(36).slice(2,10),now=Date.now(),exp=now+86400000;
+  try{
+    await setDoc(doc(db,'artifacts',AID,'public','data','rooms',rid),{id:rid,type:'request',ownerId:user.uid,createdAt:now,expiresAt:exp,memberCount:1,picEmoji:'🤝',displayName:'Anonymous connection'});
+    await setDoc(doc(db,'artifacts',AID,'public','data','rooms',rid,'members',user.uid),{uid:user.uid,joinedAt:now});
+    await setDoc(doc(db,'artifacts',AID,'users',user.uid,'history',rid),{roomId:rid,type:'request',isOwner:true,timestamp:now,expiresAt:exp,unread:0});
+    await updateDoc(doc(db,'connectionRequests',reqId),{status:'accepted',roomId:rid});
+    _intentionalNav=true;window.location.hash=rid;
+  }catch(e){console.error(e);toast('Could not accept');}
+}
 
 // ── HISTORY ──
 function loadHistory(){
@@ -3205,7 +3232,7 @@ function loadHistory(){
       const tagBadge=tagCount>0?`<span class="tag-badge show">${tagCount}</span>`:'';
       const avatarEmoji=item.picEmoji||(isReq?'🔗':'👥');
       const avatarContent=item.picUrl?`<img src="${item.picUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:13px;" alt="">`:avatarEmoji;
-      row.innerHTML=`<div class="inbox-avatar ${isReq?'req':'com'}">${avatarContent}</div><div class="inbox-info"><div class="inbox-name">#${item.roomId.toUpperCase()}</div><div class="inbox-meta">${isReq?'Bio link':'Group room'} · ${formatLeft(left)} left</div></div><div class="inbox-right"><div class="inbox-time">${timeAgo(item.timestamp)}</div>${tagBadge}${unread}</div><div class="expiry-bar" style="width:${pct}%"></div>`;
+      row.dataset.type=isReq?'friends':'public';row.innerHTML=`<div class="inbox-avatar ${isReq?'req':'com'}">${avatarContent}</div><div class="inbox-info"><div class="inbox-name">#${item.roomId.toUpperCase()}</div><div class="inbox-meta"><span class="mt ${isReq?'f':'p'}">${isReq?ICON_FRIENDS:ICON_PUBLIC}${isReq?'Friends':'Public'}</span> · ${formatLeft(left)} left</div></div><div class="inbox-right"><div class="inbox-time">${timeAgo(item.timestamp)}</div>${tagBadge}${unread}</div><div class="expiry-bar" style="width:${pct}%"></div>`;
       row.onclick=()=>{_intentionalNav=true;window.location.hash=item.roomId;};
       if(isNew){row.style.cssText='opacity:0;transform:translateX(-12px)';requestAnimationFrame(()=>{row.style.transition='opacity .22s, transform .22s';row.style.opacity='1';row.style.transform='translateX(0)';});}
     });
@@ -3383,6 +3410,20 @@ async function sendMentionPush(text,roomId){
 
 // ── START ──
 initAuth();
+</script>
+<div id="info-sheet"><div class="info-card"><div class="info-grip"></div><div id="info-ava"></div><div id="info-name"></div><div id="info-type" class="type-chip"></div>
+<div class="info-rows"><div><span>Room code</span><b id="info-code"></b></div><div><span>Time left</span><b id="info-left"></b></div></div>
+<div class="info-actions"><button data-m="menu-share">Share invite link</button><button data-m="menu-rename">Rename room</button><button data-m="menu-identity">My identity</button><button data-m="menu-export">Export chat</button><button data-m="menu-nudge">Send a nudge</button><button data-m="menu-leave" class="danger">Leave room</button></div></div></div>
+<script>
+(()=>{const b=document.body,$=i=>document.getElementById(i);
+$('filters').onclick=e=>{const c=e.target.closest('[data-f]');if(!c)return;[...$('filters').querySelectorAll('.chip')].forEach(x=>x.classList.toggle('on',x===c));$('history-list').dataset.f=c.dataset.f};
+$('fab').onclick=()=>b.classList.toggle('fab-open');
+$('fab-scrim').onclick=()=>b.classList.remove('fab-open');
+$('fab-menu').onclick=()=>b.classList.remove('fab-open');})();
+(()=>{const $=i=>document.getElementById(i),sh=$('info-sheet');
+const open=()=>{$('info-ava').innerHTML=$('room-ava').innerHTML;$('info-ava').style.background=$('room-ava').style.background;$('info-name').textContent=$('hdr-name').textContent;$('info-type').innerHTML=$('hdr-type').innerHTML;$('info-code').textContent=$('room-code-sub').textContent;$('info-left').textContent=$('timer-txt').textContent;sh.classList.add('open')};
+$('room-ava').onclick=open;$('hdr-info').onclick=open;
+sh.onclick=e=>{if(e.target===sh)sh.classList.remove('open');const a=e.target.closest('[data-m]');if(a){sh.classList.remove('open');$(a.dataset.m).click()}};})();
 </script>
 </body>
 </html>

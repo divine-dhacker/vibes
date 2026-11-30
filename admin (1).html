@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Admin · Message Incognito</title>
+<style>:root{--bg:#050505;--s:#111;--b:rgba(255,255,255,.1);--t:#efefef;--t2:#a0a0a0;--p:#ec4899}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--t);font:16px/1.5 system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 32px}
+main{max-width:560px;margin:0 auto}h1{font-size:22px;margin:8px 0 4px}p.sub{color:var(--t2);font-size:14px;margin-bottom:16px}
+textarea,input{width:100%;background:var(--s);border:1px solid var(--b);border-radius:12px;color:var(--t);padding:12px;font:inherit}
+button{background:var(--p);color:#fff;border:0;border-radius:12px;padding:12px 16px;font:600 15px system-ui;cursor:pointer}button.g{background:var(--s);border:1px solid var(--b)}button:disabled{opacity:.5}
+.card{background:var(--s);border:1px solid var(--b);border-radius:14px;padding:14px;margin:10px 0}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.meta{color:var(--t2);font-size:12px;margin-bottom:6px}.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1}.tabs .on{background:var(--p)}
+label{display:flex;gap:10px;align-items:flex-start;color:var(--t2);font-size:14px;margin:12px 0}label input{width:auto;margin-top:4px}
+dialog{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:16px;padding:14px;max-width:94vw}dialog canvas{width:100%;max-width:380px;border-radius:12px;display:block}</style></head><body><main>
+<div id="login"><h1>Admin sign in</h1><p class="sub">Authorised administrators only.</p>
+<input id="em" type="email" placeholder="Email" autocomplete="username"><div style="height:8px"></div>
+<input id="pw" type="password" placeholder="Password" autocomplete="current-password"><div style="height:12px"></div>
+<button id="go" style="width:100%">Sign in</button><p id="err" class="sub" style="color:#ef4444"></p></div>
+<div id="app" hidden><h1>Confessions</h1><div class="row"><button id="inv">Share invitation</button><button class="g" id="out">Sign out</button></div>
+<div class="tabs" id="tabs"><button data-s="pending" class="on">Pending</button><button data-s="approved">Approved</button><button data-s="rejected">Rejected</button></div><div id="list"></div></div>
+<dialog id="dlg"><canvas id="cv" width="1080" height="1350"></canvas><div class="row"><button id="dl">Download</button><button class="g" id="sh">Share</button><button class="g" id="cl">Close</button></div></dialog>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import{getFirestore,collection,doc,getDoc,onSnapshot,query,orderBy,limit,updateDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const FB={apiKey:"AIzaSyCEUDD0iB4iGFSDoC0a3wCXF8PT098Su3w",authDomain:"anonymous-messaging-f93c0.firebaseapp.com",projectId:"anonymous-messaging-f93c0",storageBucket:"anonymous-messaging-f93c0.firebasestorage.app",messagingSenderId:"990716606250",appId:"G-GBMJM3GM3B"};
+const app=initializeApp(FB),auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i);
+let tab='pending',rows=[],unsub=null;
+$('go').onclick=()=>signInWithEmailAndPassword(auth,$('em').value,$('pw').value).catch(()=>$('err').textContent='Wrong email or password.');
+$('out').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{unsub&&unsub();unsub=null;
+ if(!u){$('login').hidden=false;$('app').hidden=true;return}
+ const ok=await getDoc(doc(db,'admins',u.uid)).then(d=>d.exists()).catch(()=>false);
+ if(!ok){$('err').textContent='This account is not an administrator.';signOut(auth);return}
+ $('login').hidden=true;$('app').hidden=false;
+ unsub=onSnapshot(query(collection(db,'confessions'),orderBy('createdAt','desc'),limit(100)),s=>{rows=s.docs.map(d=>({id:d.id,...d.data()}));draw()})});
+$('tabs').onclick=e=>{const s=e.target.dataset.s;if(!s)return;tab=s;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.s===s));draw()};
+function draw(){const l=$('list');l.replaceChildren();
+ const r=rows.filter(x=>x.status===tab);if(!r.length)l.innerHTML='<p class="sub">Nothing here.</p>';
+ r.forEach(x=>{const c=document.createElement('div');c.className='card';
+  const d=x.createdAt?.toDate?.();const m=document.createElement('div');m.className='meta';
+  m.textContent=(d?d.toLocaleDateString()+' · '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'just now')+' · '+x.status+(x.openToConnect?' · open to connect':'');
+  const t=document.createElement('div');t.textContent=x.text;t.style.whiteSpace='pre-wrap';c.append(m,t);
+  const row=document.createElement('div');row.className='row';
+  const add=(n,f,g)=>{const b=document.createElement('button');b.textContent=n;if(g)b.className='g';b.onclick=f;row.append(b)};
+  if(x.status!=='approved')add('Approve',()=>updateDoc(doc(db,'confessions',x.id),{status:'approved'}));
+  if(x.status==='approved')add('Image',()=>show({kicker:'ANONYMOUS COMMUNITY CONFESSION',body:x.text,foot:'Submitted anonymously to MsgIn',...(x.openToConnect?{sub:'Want to connect with them?',link:location.origin+'/connect.html?c='+x.id}:{})}));
+  if(x.status==='pending')add('Reject',()=>updateDoc(doc(db,'confessions',x.id),{status:'rejected'}),1);
+  add('Delete',()=>confirm('Delete permanently?')&&deleteDoc(doc(db,'confessions',x.id)),1);
+  c.append(row);l.append(c)})}
+$('inv').onclick=()=>show({kicker:'MSGin COMMUNITY CONFESSIONS',body:'\u201CThere\u2019s something you want to say? Something you\u2019ve been keeping to yourself? Here\u2019s your chance.\u201D',sub:'Drop your confession anonymously.',foot:'Tap the link to confess',link:location.origin+'/confess.html'});
+function wrap(g,t,w){const out=[];t.split('\n').forEach(p=>{let l='';p.split(' ').forEach(a=>{const n=l?l+' '+a:a;if(g.measureText(n).width>w&&l){out.push(l);l=a}else l=n});out.push(l)});return out}
+function paint(o){const c=$('cv'),g=c.getContext('2d'),W=1080,H=1350,F='system-ui,-apple-system,Segoe UI,Roboto,sans-serif',P='#ec4899',P3='#f472b6',inv=o.kicker.startsWith('MSGin');
+ let b=g.createLinearGradient(0,0,0,H);b.addColorStop(0,'#0c0612');b.addColorStop(1,'#050505');g.fillStyle=b;g.fillRect(0,0,W,H);
+ const glow=(x,y,r,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(236,72,153,'+a+')');q.addColorStop(1,'rgba(236,72,153,0)');g.fillStyle=q;g.fillRect(0,0,W,H)};
+ glow(930,130,640,.4);glow(90,1260,560,.24);
+ g.fillStyle='rgba(255,255,255,.05)';for(let x=60;x<W;x+=60)for(let y=60;y<H;y+=60){g.beginPath();g.arc(x,y,2,0,7);g.fill()}
+ const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+ b=g.createLinearGradient(80,70,156,146);b.addColorStop(0,P3);b.addColorStop(1,'#be185d');g.fillStyle=b;rr(80,70,76,76,22);g.fill();
+ g.fillStyle='#fff';rr(98,90,40,30,10);g.fill();g.beginPath();g.moveTo(108,116);g.lineTo(105,133);g.lineTo(124,116);g.fill();
+ g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#fff';g.font='800 46px '+F;g.fillText('MsgIn',176,122);
+ const tag=inv?'ANONYMOUS':'CONFESSION';g.font='700 24px '+F;const pw=g.measureText(tag).width+48;
+ g.fillStyle='rgba(236,72,153,.16)';rr(W-80-pw,82,pw,56,28);g.fill();g.strokeStyle='rgba(244,114,182,.55)';g.lineWidth=2;g.stroke();g.fillStyle=P3;g.fillText(tag,W-80-pw+24,118);
+ const glass=(y,h)=>{g.fillStyle='rgba(255,255,255,.055)';rr(80,y,W-160,h,44);g.fill();g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=2;g.stroke()};
+ const pill=(y,t,fill)=>{g.font='700 38px '+F;if(fill){b=g.createLinearGradient(80,0,W-80,0);b.addColorStop(0,P);b.addColorStop(1,'#be185d');g.fillStyle=b;rr(80,y,W-160,108,54);g.fill();g.fillStyle='#fff'}else{g.strokeStyle='rgba(244,114,182,.6)';g.lineWidth=2;rr(80,y,W-160,108,54);g.stroke();g.fillStyle=P3}
+  g.textAlign='center';g.fillText(t,W/2,y+70);g.textAlign='left'};
+ if(inv){
+  g.font='800 132px '+F;g.fillStyle='#fff';g.fillText('Confess',80,360);
+  b=g.createLinearGradient(80,0,W-80,0);b.addColorStop(0,P3);b.addColorStop(1,P);g.fillStyle=b;g.font='800 112px '+F;g.fillText('anonymously.',80,486);
+  g.font='500 38px '+F;const L=wrap(g,o.body,W-260).slice(0,6),h=L.length*58+100;glass(560,h);
+  g.fillStyle='#fff';L.forEach((l,i)=>g.fillText(l,130,640+i*58));
+  g.fillStyle=P3;g.font='700 40px '+F;g.fillText(o.sub,80,560+h+90);
+  pill(1060,'Tap the link to confess',1);
+  g.textAlign='center';g.fillStyle='#a0a0a0';g.font='500 28px '+F;g.fillText(o.link.replace(/^https?:\/\//,''),W/2,1215);
+ }else{
+  const n=o.body.length,fs=n>350?40:n>180?50:62,lh=fs*1.42;g.font='600 '+fs+'px '+F;
+  const L=wrap(g,o.body,W-260).slice(0,14),h=L.length*lh+190,y0=Math.max(230,(H-h-(o.link?240:110))/2);
+  glass(y0,h);g.fillStyle=P;g.font='800 220px Georgia,serif';g.fillText('\u201C',116,y0+190);
+  g.font='600 '+fs+'px '+F;g.fillStyle='#fff';L.forEach((l,i)=>g.fillText(l,130,y0+210+i*lh));
+  g.fillStyle=P3;g.font='700 26px '+F;g.fillText('ANONYMOUS COMMUNITY CONFESSION',80,y0+h+64);
+  if(o.link)pill(y0+h+110,'Connect with them',0);
+ }
+ g.textAlign='center';g.fillStyle='#6b6b6b';g.font='500 26px '+F;g.fillText('Message Incognito \u00B7 community',W/2,H-60);g.textAlign='left'}
+let cur=null;
+function show(o){cur=o;paint(o);$('dlg').showModal()}
+const blob=()=>new Promise(r=>$('cv').toBlob(r,'image/png'));
+$('dl').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(await blob());a.download='msgin-'+Date.now()+'.png';a.click()};
+$('sh').onclick=async()=>{const f=new File([await blob()],'msgin.png',{type:'image/png'});
+ if(navigator.canShare?.({files:[f]}))navigator.share({files:[f],text:cur?.link||''}).catch(()=>{});else $('dl').click()};
+$('cl').onclick=()=>$('dlg').close();
+</script></main></body></html>
