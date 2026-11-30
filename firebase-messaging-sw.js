@@ -1,6 +1,6 @@
 importScripts('https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging-compat.js');
 // appId MUST be the Web App ID from Firebase console > Project settings > Your apps (format 1:123:web:abc). Same value as index.html.
-firebase.initializeApp({apiKey:"AIzaSyCEUDD0iB4iGFSDoC0a3wCXF8PT098Su3w",authDomain:"anonymous-messaging-f93c0.firebaseapp.com",projectId:"anonymous-messaging-f93c0",storageBucket:"anonymous-messaging-f93c0.firebasestorage.app",messagingSenderId:"990716606250",appId:"G-GBMJM3GM3B"});
+firebase.initializeApp({apiKey:"AIzaSyCEUDD0iB4iGFSDoC0a3wCXF8PT098Su3w",authDomain:"anonymous-messaging-f93c0.firebaseapp.com",projectId:"anonymous-messaging-f93c0",storageBucket:"anonymous-messaging-f93c0.firebasestorage.app",messagingSenderId:"990716606250",appId:"1:990716606250:web:a82a15347cc5980aa01053"});
 const messaging=firebase.messaging();
 // The server sends data-only messages, so this is the single place a notification is shown.
 messaging.onBackgroundMessage(p=>{

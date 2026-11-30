@@ -19,7 +19,7 @@ dialog{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radi
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import{getFirestore,collection,doc,getDoc,onSnapshot,query,orderBy,limit,updateDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-const FB={apiKey:"AIzaSyCEUDD0iB4iGFSDoC0a3wCXF8PT098Su3w",authDomain:"anonymous-messaging-f93c0.firebaseapp.com",projectId:"anonymous-messaging-f93c0",storageBucket:"anonymous-messaging-f93c0.firebasestorage.app",messagingSenderId:"990716606250",appId:"G-GBMJM3GM3B"};
+const FB={apiKey:"AIzaSyCEUDD0iB4iGFSDoC0a3wCXF8PT098Su3w",authDomain:"anonymous-messaging-f93c0.firebaseapp.com",projectId:"anonymous-messaging-f93c0",storageBucket:"anonymous-messaging-f93c0.firebasestorage.app",messagingSenderId:"990716606250",appId:"1:990716606250:web:a82a15347cc5980aa01053"};
 const app=initializeApp(FB),auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i);
 let tab='pending',rows=[],unsub=null;
 $('go').onclick=()=>signInWithEmailAndPassword(auth,$('em').value,$('pw').value).catch(()=>$('err').textContent='Wrong email or password.');

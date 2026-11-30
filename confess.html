@@ -11,16 +11,18 @@ dialog{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radi
 <h1>Community Confessions</h1><p class="sub">Say what you have been keeping to yourself. It is anonymous and reviewed before anything is shared.</p>
 <div id="f"><textarea id="t" rows="8" maxlength="600" placeholder="Write your confession…"></textarea>
 <label><input type="checkbox" id="c"><span>I am open to anonymous connection requests from people who relate to this.</span></label>
-<button id="b" style="width:100%">Submit anonymously</button></div><p id="ok" class="sub" hidden>Submitted. It stays private until an admin reviews it. You can close this page.</p>
+<button id="b" style="width:100%">Submit anonymously</button></div><p id="ok" class="sub" hidden>Submitted. It stays private until an admin reviews it. If you opted in, connection requests will appear inside Message Incognito on this device.</p>
 <script type="module">import{initializeApp}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import{getFirestore,collection,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-const FB={apiKey:"AIzaSyCEUDD0iB4iGFSDoC0a3wCXF8PT098Su3w",authDomain:"anonymous-messaging-f93c0.firebaseapp.com",projectId:"anonymous-messaging-f93c0",storageBucket:"anonymous-messaging-f93c0.firebasestorage.app",messagingSenderId:"990716606250",appId:"G-GBMJM3GM3B"};
+import{getFirestore,collection,doc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const FB={apiKey:"AIzaSyCEUDD0iB4iGFSDoC0a3wCXF8PT098Su3w",authDomain:"anonymous-messaging-f93c0.firebaseapp.com",projectId:"anonymous-messaging-f93c0",storageBucket:"anonymous-messaging-f93c0.firebasestorage.app",messagingSenderId:"990716606250",appId:"1:990716606250:web:a82a15347cc5980aa01053"};
 const app=initializeApp(FB),auth=getAuth(app),db=getFirestore(app);
 const $=i=>document.getElementById(i);
 signInAnonymously(auth).catch(()=>{});
 $('b').onclick=async()=>{const text=$('t').value.trim();if(!text)return;$('b').disabled=true;
 try{if(!auth.currentUser)await signInAnonymously(auth);
-await addDoc(collection(db,'confessions'),{text,status:'pending',createdAt:serverTimestamp(),openToConnect:$('c').checked});
+const r=doc(collection(db,'confessions')),open=$('c').checked;
+await setDoc(r,{text,status:'pending',createdAt:serverTimestamp(),openToConnect:open});
+if(open)await setDoc(doc(db,'connectTargets',r.id),{ownerUid:auth.currentUser.uid});
 $('f').hidden=true;$('ok').hidden=false}catch(e){$('b').disabled=false;alert('Could not submit. Try again.')}};
 </script></main></body></html>

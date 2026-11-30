@@ -20,5 +20,5 @@ module.exports=async(req,res)=>{
     });
     await Promise.all(r.responses.map((x,i)=>!x.success&&/not-registered|invalid-registration|invalid-argument/.test(x.error&&x.error.code||'')?docs[i].ref.update({token:admin.firestore.FieldValue.delete()}):null));
     res.json({sent:r.successCount,failed:r.failureCount});
-  }catch(e){console.error(e);res.status(500).json({error:e.code||'error'});}
+  }catch(e){console.error(e);res.status(String(e.code).startsWith('auth/')?401:500).json({error:e.code||'error'});}
 };
